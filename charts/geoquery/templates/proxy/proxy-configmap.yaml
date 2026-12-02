@@ -156,8 +156,10 @@ data:
           # Only Host: setting any header here replaces the app-wide ones
           # above, which are for the app's own services
           proxy_set_header Host $docs_host;
-          proxy_redirect https://{{ .Values.proxy.docs.host }}/ /;
-          proxy_redirect http://{{ .Values.proxy.docs.host }}/ /;
+          # Absolute, with the visitor's scheme and host: a bare "/" here is
+          # made absolute with this container's own (http, :8080)
+          proxy_redirect https://{{ .Values.proxy.docs.host }}/ $forwarded_proto://$host/;
+          proxy_redirect http://{{ .Values.proxy.docs.host }}/ $forwarded_proto://$host/;
         }
         {{- end }}
 
