@@ -117,6 +117,15 @@ proxy:
   containerPort: 8080
   # Maximum request body size; lets large uploads/downloads stream through.
   maxBodySize: "100m"
+  # The docs, published to GitHub Pages by aiddata/geoquery's docs workflow,
+  # served under this hostname at /about/, /docs/ and /updates/ (with the
+  # site's /assets/, search index and feeds). See templates/proxy/proxy-configmap.yaml.
+  docs:
+    enabled: true
+    # The GitHub Pages site's own hostname
+    host: docs.geoquery.org
+    # The cluster's DNS service, which nginx asks for host's address
+    resolver: kube-dns.kube-system.svc.cluster.local
   # Path prefixes routed to the backend service. Every request whose path
   # does not start with one of these is served by the frontend. Adjust to
   # match your app's URL layout — e.g. add "/static/" and "/media/" if the

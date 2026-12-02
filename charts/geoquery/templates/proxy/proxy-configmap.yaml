@@ -136,6 +136,31 @@ data:
         }
         {{- end }}
 
+        {{- if .Values.proxy.docs.enabled }}
+        # The docs: aiddata/geoquery's docs/ folder, built by its docs workflow
+        # and published to GitHub Pages ({{ .Values.proxy.docs.host }}). Served
+        # here under the app's own hostname, so About, Docs and Updates in the
+        # header are pages of the site rather than another one: the pages
+        # under /about/, /docs/ and /updates/, the site's /assets/, and the
+        # search index and feeds it keeps at its root. Pages answers for the
+        # site by its Host header. The name is looked up through the cluster's
+        # DNS on each request (cached), not once at startup, so the proxy
+        # still starts if it can't be resolved then; Pages' redirects (/docs
+        # to /docs/) keep the visitor on this hostname.
+        location ~ ^/((about|docs|updates|assets)(/|$)|(search\.json|rss\.xsl|feed_[a-z_]+\.(xml|json))$) {
+          resolver {{ .Values.proxy.docs.resolver }} valid=300s ipv6=off;
+          set $docs_host {{ .Values.proxy.docs.host | quote }};
+          proxy_pass https://$docs_host;
+          proxy_ssl_server_name on;
+          proxy_ssl_name $docs_host;
+          # Only Host: setting any header here replaces the app-wide ones
+          # above, which are for the app's own services
+          proxy_set_header Host $docs_host;
+          proxy_redirect https://{{ .Values.proxy.docs.host }}/ /;
+          proxy_redirect http://{{ .Values.proxy.docs.host }}/ /;
+        }
+        {{- end }}
+
         # Regex-matched paths routed to the backend. Evaluated before prefix
         # locations; used for paths that share a prefix with frontend routes
         # but need backend routing for sub-paths with files (e.g. result
