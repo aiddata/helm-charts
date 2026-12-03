@@ -13,3 +13,6 @@ spec:
       {{- with .Values.rabbitmq.resources.limits.memory }}
       memory: {{ . }}
       {{- end }}
+  rabbitmq:
+    additionalConfig: |
+      consumer_timeout = {{ int .Values.rabbitmq.consumerTimeoutMs }}
