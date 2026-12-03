@@ -476,6 +476,16 @@ tasks:
     extractSyncIntervalSeconds: 60
 
 rabbitmq:
+  # How long a background job may hold its message unacknowledged, in
+  # milliseconds, before RabbitMQ closes the worker's channel and delivers the
+  # message again. Background jobs are acknowledged when they finish (backend
+  # CELERY_TASK_ACKS_LATE), so this must exceed the longest job by a wide
+  # margin; RabbitMQ's 30-minute default does not (the stats report alone runs
+  # ~16 minutes, and a large custom boundary ingest longer). Six hours. A job
+  # still running at the limit is not stopped, only delivered a second time,
+  # and its worker reconnects. Changing it restarts the broker pods one at a
+  # time.
+  consumerTimeoutMs: 21600000
   resources:
     requests:
       cpu: 100m
