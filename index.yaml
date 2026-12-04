@@ -3,6 +3,16 @@ entries:
   geoquery:
   - apiVersion: v2
     appVersion: latest
+    created: "2026-12-04T16:30:19.023820322Z"
+    description: Official Helm chart for GeoQuery
+    digest: 924dceeed8164b480817e24845acc432a8827862f8e7ae5efa0de3bca05506f3
+    name: geoquery
+    type: application
+    urls:
+    - https://github.com/aiddata/helm-charts/releases/download/geoquery-0.101.23/geoquery-0.101.23.tgz
+    version: 0.101.23
+  - apiVersion: v2
+    appVersion: latest
     created: "2026-12-04T14:59:36.092015688Z"
     description: Official Helm chart for GeoQuery
     digest: 9dedc108ccfdc9e218be2dee7a8c0be4b9ce5f0108337b6052b00271769754ef
@@ -3261,4 +3271,4 @@ entries:
     urls:
     - https://github.com/aiddata/helm-charts/releases/download/geoquery-0.2.0/geoquery-0.2.0.tgz
     version: 0.2.0
-generated: "2026-12-04T14:59:36.092846969Z"
+generated: "2026-12-04T16:30:19.024866443Z"
