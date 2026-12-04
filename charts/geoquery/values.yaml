@@ -907,7 +907,11 @@ metrics:
   # A PrometheusRule with GeoQuery's alerts. Requires metrics.enabled and the
   # Prometheus Operator CRDs; set labels to match the operator's
   # ruleSelector (kube-prometheus-stack: release: <its release name>).
-  #   GeoQueryExtractTasksExhausted  extract tasks out of retries for 15m
+  #   GeoQueryExtractTasksExhausted       extract tasks out of retries for 15m
+  #   GeoQueryContainerRestarting         a container restarted 3+ times in 3h
+  #   GeoQueryContainerOOMKilled          a container killed for memory in the last hour
+  #   GeoQueryBackgroundQueueUnderserved  under half the background workers reading for 10m
+  # Alertmanager decides where they go; with no receiver configured they go nowhere.
   prometheusRule:
     enabled: false # Enable when you want alerting
     namespace: ""
