@@ -34,6 +34,65 @@ spec:
               background worker's "Retrying extract task" log lines say why
               they failed; the tasks are status = -1 with attempts >=
               MAX_EXTRACT_TASK_ATTEMPTS in extract_tasks.
+    # From kube-state-metrics and the RabbitMQ detailed exporter. On
+    # 2026-11-19 a request began running background workers out of memory
+    # about once an hour, and nothing alerted for two weeks: each worker came
+    # back on its own and the job that killed it was dropped. Backtested
+    # against 19 Nov - 4 Dec: the first two would have fired from 19 Nov
+    # 13:00-14:00, the third for exactly the 4 Dec outage, and none at any
+    # other time.
+    - name: geoquery-workers
+      rules:
+        # A worker that keeps dying and coming back, however it dies. A
+        # rollout replaces pods rather than restarting them, so it does not
+        # count here.
+        - alert: GeoQueryContainerRestarting
+          expr: sum by (container) (increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}"}[3h])) >= 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ "{{" }} $labels.container {{ "}}" }} in {{ .Release.Namespace }} restarted {{ "{{" }} $value | printf \"%.0f\" {{ "}}" }} times in 3 hours"
+            description: >-
+              Its pods recover, so nothing else looks wrong, but whatever was
+              running when one died is retried or lost. kubectl get pods -n
+              {{ .Release.Namespace }} shows the restart counts, and kubectl
+              logs --previous the last lines before each death.
+        # Out of memory: almost always one job too large for the worker's
+        # limit, which will kill every worker that picks it up.
+        - alert: GeoQueryContainerOOMKilled
+          expr: >-
+            sum by (container) (
+              (increase(kube_pod_container_status_restarts_total{namespace="{{ .Release.Namespace }}"}[1h]) > 0)
+              and on (namespace, pod, container)
+              (kube_pod_container_status_last_terminated_reason{namespace="{{ .Release.Namespace }}", reason="OOMKilled"} == 1)
+            ) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "{{ "{{" }} $labels.container {{ "}}" }} in {{ .Release.Namespace }} was killed for running out of memory"
+            description: >-
+              The container's memory limit covers every process in it, so one
+              large job takes down the whole worker. The worker's log just
+              before the restart names the job it had started.
+        # The background queue with too few workers reading it: work such as
+        # materializing requests, ingesting uploads and the scheduled sweeps
+        # has stopped or slowed. Half the workers, so a rollout's brief dip
+        # does not fire.
+        - alert: GeoQueryBackgroundQueueUnderserved
+          expr: >-
+            sum(rabbitmq_detailed_queue_consumers{namespace="{{ .Release.Namespace }}", queue="background"})
+              < 0.5 * sum(kube_deployment_spec_replicas{namespace="{{ .Release.Namespace }}", deployment="background-worker"})
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Background jobs in {{ .Release.Namespace }} are not being picked up"
+            description: >-
+              Fewer than half the background workers are reading the
+              background queue. Usually the workers are crash-looping (see
+              GeoQueryContainerRestarting); a job that kills each worker in
+              turn can be found in the workers' last log lines, and stopped by
+              failing its request or purging the queue.
 {{- end }}
 {{- end }}
 {{- end }}
