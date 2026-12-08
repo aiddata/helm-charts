@@ -1,5 +1,5 @@
 frontend:
-  image: ghcr.io/aiddata/geoquery-frontend:cce17e8
+  image: ghcr.io/aiddata/geoquery-frontend:6acc19d
   replicaCount: 1
 
 backend:
