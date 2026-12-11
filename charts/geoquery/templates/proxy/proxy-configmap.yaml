@@ -187,6 +187,15 @@ data:
         }
         {{- end }}
 
+        # Backend paths given longer to answer (proxy.slowBackendPaths); as
+        # longer prefixes they win over the /api location above.
+        {{- range .Values.proxy.slowBackendPaths }}
+        location {{ . }} {
+          proxy_read_timeout {{ $.Values.proxy.slowBackendReadTimeout }};
+          proxy_pass http://backend;
+        }
+        {{- end }}
+
         # Everything else is served by the frontend UI.
         location / {
           proxy_pass http://frontend;

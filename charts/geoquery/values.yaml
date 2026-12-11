@@ -148,6 +148,15 @@ proxy:
     - /api
     - /data
     - /static
+  # Backend paths allowed longer than nginx's 60 s default to answer. The
+  # visualize step's /api/visualize/selection/ builds its whole payload
+  # before replying, which for a large selection (all ADM2s) has run past
+  # 60 s and returned a 504. A fallback while that endpoint is made faster;
+  # anything in front of this proxy (e.g. Cloudflare's ~100 s limit) still
+  # applies.
+  slowBackendPaths:
+    - /api/visualize/
+  slowBackendReadTimeout: 120s
   resources:
     requests:
       cpu: 50m
