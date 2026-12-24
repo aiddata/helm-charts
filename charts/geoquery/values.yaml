@@ -20,6 +20,44 @@ backend:
   # e.g. when the data and requests shares are owned by different users.
   import: {}
 
+# The public API (/api/public/v1/) and STAC API (/api/stac/v1/). Rates are a
+# count per second, minute, hour or day ("100/hour"). Set any of these to ""
+# to use the backend's own default. Needs a backend image with API keys; an
+# older one ignores what it doesn't know.
+publicApi:
+  # How many proxies append to X-Forwarded-For before Django, counting
+  # geoquery-proxy, so that limits per address count the caller's own. Depends
+  # on what is in front of the cluster, so each environment sets it.
+  numProxies: ""
+  # Callers with no API key or sign-in, counted by address
+  anonymous:
+    callRate: "100/hour"
+    # Calls that read values, within callRate
+    dataRate: "20/hour"
+    dataRatePerDay: "100/day"
+    # The most one call may read
+    maxValues: 5000
+    maxGeometries: 500
+    maxBoundaries: 1
+  # Callers with an API key or signed in, counted by account
+  account:
+    callRate: "2000/hour"
+    submitRate: "60/hour"
+    maxValues: 250000
+    maxGeometries: 5000
+    maxBoundaries: 500
+    # The largest request, in extractions, the API accepts
+    submitMaxTasks: 250000
+    # API keys one account may have at once
+    maxKeys: 10
+  # The STAC API, for everyone, counted by address
+  stacCallRate: "100/hour"
+  # Signing in from the Python package (`login()`). API keys work without it.
+  # Needs geoquery.oidcPrivateKey, and a backend image with `manage.py
+  # ensure_api_oidc_client`, which the migration Job then runs on every deploy.
+  signIn:
+    enabled: false
+
 # GeoQuery MCP server: a second front end onto the same backend image and
 # database (see templates/mcp/) that gives chat clients (Claude, etc.)
 # authenticated tool access to GeoQuery data. Disabled by default. Requires
@@ -553,8 +591,9 @@ geoquery:
   githubOauthClientSecret:
     secretName: geoquery-github-oauth
     key: clientSecret
-  # RSA private key (PEM) that GeoQuery's OIDC provider signs MCP sign-in
-  # tokens with. Only read when mcp.enabled. Create it with e.g.
+  # RSA private key (PEM) that GeoQuery's OIDC provider signs sign-in tokens
+  # with, for the MCP server and the Python package. Only read when mcp.enabled
+  # or publicApi.signIn.enabled. Create it with e.g.
   #   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 > key.pem
   #   kubectl create secret generic geoquery-oidc-private-key \
   #     --namespace <release namespace> --from-file=password=key.pem

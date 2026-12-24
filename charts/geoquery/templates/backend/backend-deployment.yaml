@@ -48,11 +48,15 @@ spec:
             {{- include "geoquery.secretEnv" (dict "name" "GITHUB_GIST_TOKEN" "ref" .Values.geoquery.githubGistToken) | nindent 12 }}
             {{- include "geoquery.secretEnv" (dict "name" "GITHUB_OAUTH_CLIENT_ID" "ref" .Values.geoquery.githubOauthClientId) | nindent 12 }}
             {{- include "geoquery.secretEnv" (dict "name" "GITHUB_OAUTH_CLIENT_SECRET" "ref" .Values.geoquery.githubOauthClientSecret) | nindent 12 }}
-            {{- if .Values.mcp.enabled }}
-            # GeoQuery's OIDC provider, which signs MCP users in. The MCP_*
-            # values let `manage.py ensure_mcp_oidc_client` be re-run by hand
-            # from this pod; the migration Job already runs it on every deploy.
+            {{- include "geoquery.publicApiEnv" . | trim | nindent 12 }}
+            {{- if or .Values.mcp.enabled .Values.publicApi.signIn.enabled }}
+            # GeoQuery's OIDC provider, which signs in MCP users and the Python
+            # package's.
             {{- include "geoquery.secretEnv" (dict "name" "OIDC_PRIVATE_KEY" "ref" .Values.geoquery.oidcPrivateKey) | nindent 12 }}
+            {{- end }}
+            {{- if .Values.mcp.enabled }}
+            # Let `manage.py ensure_mcp_oidc_client` be re-run by hand from
+            # this pod; the migration Job already runs it on every deploy.
             - name: MCP_BASE_URL
               value: {{ include "geoquery.mcpBaseUrl" . | quote }}
             - name: MCP_OIDC_CLIENT_ID
