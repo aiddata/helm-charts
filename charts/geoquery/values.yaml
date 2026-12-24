@@ -1,9 +1,9 @@
 frontend:
-  image: ghcr.io/aiddata/geoquery-frontend:59e3881
+  image: ghcr.io/aiddata/geoquery-frontend:6168fae
   replicaCount: 1
 
 backend:
-  image: ghcr.io/aiddata/geoquery-backend:54aa37f
+  image: ghcr.io/aiddata/geoquery-backend:21be607
   replicaCount: 1
   # Client-side connection pool per backend pod, per database alias (default
   # and replica), held open to the api and ro poolers. Without it every
