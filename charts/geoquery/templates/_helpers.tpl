@@ -78,3 +78,37 @@ them and the proxy would route a path the server does not serve.
 {{- define "geoquery.mcpPath" -}}
 {{- if include "geoquery.mcpDedicatedHost" . }}/{{ else }}/mcp{{ end -}}
 {{- end -}}
+
+{{/*
+The public API's limits (publicApi in values.yaml) as env entries. An empty
+value leaves the variable unset, so the backend's own default applies.
+*/}}
+{{- define "geoquery.publicApiEnv" -}}
+{{- $api := .Values.publicApi -}}
+{{- $env := list
+  (list "NUM_PROXIES" $api.numProxies)
+  (list "THROTTLE_RATE_PUBLIC_API_ANON" $api.anonymous.callRate)
+  (list "THROTTLE_RATE_PUBLIC_API_ANON_DATA" $api.anonymous.dataRate)
+  (list "THROTTLE_RATE_PUBLIC_API_ANON_DATA_DAY" $api.anonymous.dataRatePerDay)
+  (list "PUBLIC_API_ANON_DATA_MAX_CELLS" $api.anonymous.maxValues)
+  (list "PUBLIC_API_ANON_MAX_GEOMETRIES" $api.anonymous.maxGeometries)
+  (list "PUBLIC_API_ANON_MAX_BOUNDARIES" $api.anonymous.maxBoundaries)
+  (list "THROTTLE_RATE_PUBLIC_API_USER" $api.account.callRate)
+  (list "THROTTLE_RATE_PUBLIC_API_SUBMIT" $api.account.submitRate)
+  (list "PUBLIC_API_DATA_MAX_CELLS" $api.account.maxValues)
+  (list "PUBLIC_API_MAX_GEOMETRIES" $api.account.maxGeometries)
+  (list "PUBLIC_API_MAX_BOUNDARIES" $api.account.maxBoundaries)
+  (list "PUBLIC_API_SUBMIT_MAX_TASKS" $api.account.submitMaxTasks)
+  (list "API_KEYS_MAX_PER_USER" $api.account.maxKeys)
+  (list "THROTTLE_RATE_STAC_API_ANON" $api.stacCallRate)
+-}}
+{{- range $env }}
+{{- $value := last . }}
+{{- /* Numbers in values are floats, which would print as 1e+06 */}}
+{{- if kindIs "float64" $value }}{{ $value = int64 $value }}{{ end }}
+{{- if ne (toString $value) "" }}
+- name: {{ first . }}
+  value: {{ $value | quote }}
+{{- end }}
+{{- end }}
+{{- end -}}

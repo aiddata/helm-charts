@@ -74,6 +74,9 @@ spec:
               {{- if .Values.mcp.enabled }}
               /app/.venv/bin/python manage.py ensure_mcp_oidc_client
               {{- end }}
+              {{- if .Values.publicApi.signIn.enabled }}
+              /app/.venv/bin/python manage.py ensure_api_oidc_client
+              {{- end }}
           env:
             {{- include "geoquery.secretEnv" (dict "name" "DJANGO_SECRET_KEY" "ref" .Values.django.secretKey) | nindent 12 }}
             - name: DJANGO_ALLOWED_HOSTS
