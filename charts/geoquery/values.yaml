@@ -110,7 +110,7 @@ mcp:
 # either the frontend (UI) or the backend (API/admin) based on the path.
 proxy:
   enabled: true
-  image: nginxinc/nginx-unprivileged:1.27-alpine
+  image: ghcr.io/nginx/nginx-unprivileged:1.31.11-alpine
   replicaCount: 2
   # Port nginx listens on inside the container. Must be >1024 so the
   # non-root container can bind it.

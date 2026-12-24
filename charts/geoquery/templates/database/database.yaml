@@ -64,7 +64,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   instances: {{ .Values.database.replicas }}
-  imageName: ghcr.io/cloudnative-pg/postgis:17.10-3.6.4-202607201104-system-trixie
+  imageName: ghcr.io/cloudnative-pg/postgis:17.12-3.7.0-202612211009-system-trixie
   {{- with .Values.database.resources }}
   resources:
     {{- toYaml . | nindent 4 }}
